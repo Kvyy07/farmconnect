@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>Received orders</h3>
+{% for o in orders %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <p>{{ o.customer.username }} ({{ o.customer.location }}):
+      {{ o.product_name }}, {{ o.quantity_kg }} kg, ₹{{ o.total }}
+      <span class="badge bg-secondary">{{ o.get_status_display }}</span></p>
+      {% if o.status != "delivered" %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="order_id" value="{{ o.pk }}">
+          <button class="btn btn-success btn-sm">{% if o.status == "pending" %}Accept{% else %}Mark delivered{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p>No orders yet.</p>
+{% endfor %}
+{% endblock %}

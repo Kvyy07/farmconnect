@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Sales dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card p-3">Earnings (delivered)<h3 class="text-success">₹{{ earnings }}</h3></div></div>
+  <div class="col-md-4"><div class="card p-3">Delivered orders<h3>{{ delivered_count }}</h3></div></div>
+  <div class="col-md-4"><div class="card p-3">Pending orders<h3>{{ pending_count }}</h3></div></div>
+</div>
+<table class="table table-bordered bg-white">
+  <tr><th>Product</th><th>Sold</th><th>Earnings</th></tr>
+  {% for row in by_product %}
+    <tr><td>{{ row.product_name }}</td><td>{{ row.kg }} kg</td><td>₹{{ row.amount }}</td></tr>
+  {% empty %}
+    <tr><td colspan="3">No delivered orders yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

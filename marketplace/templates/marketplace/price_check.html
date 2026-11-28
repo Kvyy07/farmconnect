@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm mx-auto p-3" style="max-width: 500px">
+  <h3>Price suggestion</h3>
+  <form method="get" class="d-flex gap-2">
+    <input class="form-control" name="crop" value="{{ crop }}" placeholder="tomato, onion or potato" required>
+    <button class="btn btn-success">Check</button>
+  </form>
+  {% if crop %}
+    {% if price %}
+      <p class="mt-3">Suggested price for {{ crop }} this month: <b>₹{{ price }} per kg</b></p>
+      <p><small>Demo only: based on made-up sample data, not real market prices.</small></p>
+    {% else %}
+      <p class="mt-3">No data for "{{ crop }}".</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

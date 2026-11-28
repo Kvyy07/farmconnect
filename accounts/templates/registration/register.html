@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm mx-auto p-3" style="max-width: 500px">
+  <h3>Create your account</h3>
+
+  {% if form.errors %}
+    <div class="alert alert-danger">
+      <b>Registration failed. Please fix this:</b>
+      <ul class="mb-0">
+        {% for field in form %}
+          {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-info">
+    <b>Password rules:</b> at least 8 characters, not only numbers, not a common
+    password, and not similar to your username.
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label><br>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button class="btn btn-success">Register</button>
+  </form>
+  <p class="mt-3">Already registered? <a href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}

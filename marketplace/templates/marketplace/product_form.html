@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm mx-auto p-3" style="max-width: 500px">
+  <h3>Product details</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-success">Save</button>
+    <a href="{% url 'product_list' %}" class="btn btn-link">Cancel</a>
+  </form>
+</div>
+{% endblock %}

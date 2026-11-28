@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3 class="mb-3">Fresh from farmers</h3>
+
+<form method="get" class="d-flex gap-2 mb-4">
+  <input class="form-control" name="q" value="{{ query }}" placeholder="Search crop or village">
+  <button class="btn btn-success">Search</button>
+  <a class="btn btn-outline-secondary" href="{% url 'product_list' %}">Clear</a>
+</form>
+
+<div class="row g-3">
+  {% for p in products %}
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        {% if p.image %}
+          <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 200px; object-fit: cover">
+        {% endif %}
+        <div class="card-body">
+          <h5>{{ p.name }}</h5>
+          <p class="fs-5 text-success mb-1">₹{{ p.price_per_kg }} per kg</p>
+          <p>{{ p.quantity_kg }} kg available<br>
+          Farmer: {{ p.farmer.username }}, {{ p.farmer.location }}</p>
+
+          {% if user.is_authenticated and not user.is_farmer %}
+            {% if p.quantity_kg > 0 %}
+              <a href="{% url 'order_place' p.pk %}" class="btn btn-success btn-sm">Order</a>
+            {% else %}
+              <span class="text-danger">Out of stock</span>
+            {% endif %}
+          {% endif %}
+
+          {% if p.farmer == user %}
+            <a href="{% url 'product_edit' p.pk %}" class="btn btn-outline-success btn-sm">Edit</a>
+            <a href="{% url 'product_delete' p.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>No products found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

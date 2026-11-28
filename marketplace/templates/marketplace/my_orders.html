@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>My orders</h3>
+<table class="table table-bordered bg-white">
+  <tr><th>Product</th><th>Quantity</th><th>Total</th><th>Status</th></tr>
+  {% for o in orders %}
+    <tr>
+      <td>{{ o.product_name }}</td>
+      <td>{{ o.quantity_kg }} kg</td>
+      <td>₹{{ o.total }}</td>
+      <td>{{ o.get_status_display }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No orders yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
