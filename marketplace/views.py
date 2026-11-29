@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import DecimalField, F, Q, Sum
+from django.db.models import Avg, DecimalField, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -10,9 +10,12 @@ from .models import Order, Product
 from .price_model import suggest_price
 
 
+
 def product_list(request):
     query = request.GET.get("q", "").strip()
-    products = Product.objects.select_related("farmer")
+    products = (Product.objects.select_related("farmer")
+                .annotate(rating=Avg("farmer__received_orders__review__rating"))
+                .order_by("-created_at"))
     if query:
         products = products.filter(
             Q(name__icontains=query) | Q(farmer__location__icontains=query))

@@ -1,7 +1,16 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h3 class="mb-3">Fresh from farmers</h3>
+<div class="p-4 p-md-5 mb-4 rounded-4 text-white shadow"
+     style="background: linear-gradient(120deg, #14532d, #22a05a)">
+  <h1 class="fw-bold">Fresh from the farm to your home 🌾</h1>
+  <p class="fs-5 mb-3">Buy directly from farmers. See who grows your food.</p>
+  <a href="#products" class="btn btn-warning">Shop now</a>
+  {% if not user.is_authenticated %}
+    <a href="{% url 'register' %}" class="btn btn-outline-light">Join FarmConnect</a>
+  {% endif %}
+</div>
+<h3 class="mb-3" id="products">Fresh from farmers</h3>
 
 <form method="get" class="d-flex gap-2 mb-4">
   <input class="form-control" name="q" value="{{ query }}" placeholder="Search crop or village">
@@ -17,7 +26,18 @@
           <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 200px; object-fit: cover">
         {% endif %}
         <div class="card-body">
-          <h5>{{ p.name }}</h5>
+                    <span class="badge bg-success-subtle text-success mb-2">{{ p.get_category_display }}</span>
+                              <h5>{{ p.name }}</h5>
+          {% if p.farmer.is_verified %}
+            <span class="badge bg-primary mb-2">✔ Verified farmer</span>
+          {% endif %}
+          <div class="mb-2">
+            {% if p.rating %}
+              ⭐ {{ p.rating|floatformat:1 }}/5 farmer rating
+            {% else %}
+              <small class="text-muted">No ratings yet</small>
+            {% endif %}
+          </div>
           <p class="fs-5 text-success mb-1">₹{{ p.price_per_kg }} per kg</p>
           <p>{{ p.quantity_kg }} kg available<br>
           Farmer: {{ p.farmer.username }}, {{ p.farmer.location }}</p>
