@@ -3,16 +3,25 @@
 {% block content %}
 <h3>My orders</h3>
 <table class="table table-bordered bg-white">
-  <tr><th>Product</th><th>Quantity</th><th>Total</th><th>Status</th></tr>
+  <tr><th>Product</th><th>Quantity</th><th>Total</th><th>Status</th><th>Review</th></tr>
   {% for o in orders %}
     <tr>
       <td>{{ o.product_name }}</td>
       <td>{{ o.quantity_kg }} kg</td>
       <td>₹{{ o.total }}</td>
       <td>{{ o.get_status_display }}</td>
+      <td>
+        {% if o.review %}
+          ⭐ {{ o.review.rating }}/5
+        {% elif o.status == "delivered" %}
+          <a href="{% url 'add_review' o.pk %}">Write review</a>
+        {% else %}
+          After delivery
+        {% endif %}
+      </td>
     </tr>
   {% empty %}
-    <tr><td colspan="4">No orders yet.</td></tr>
+    <tr><td colspan="5">No orders yet.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

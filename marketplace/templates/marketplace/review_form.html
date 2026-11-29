@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm mx-auto p-3" style="max-width: 450px">
+  <h4>Review {{ order.product_name }}</h4>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-success">Submit review</button>
+    <a href="{% url 'my_orders' %}" class="btn btn-link">Cancel</a>
+  </form>
+</div>
+{% endblock %}

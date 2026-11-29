@@ -49,3 +49,11 @@ class Order(models.Model):
     @property
     def total(self):
         return self.price_per_kg * self.quantity_kg
+
+    
+
+class Review(models.Model):
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="review")
+    rating = models.PositiveSmallIntegerField(
+        choices=[(n, f"{n} star") for n in range(1, 6)])
+    comment = models.CharField(max_length=200, blank=True)

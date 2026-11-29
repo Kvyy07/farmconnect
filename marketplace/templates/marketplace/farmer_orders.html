@@ -8,6 +8,9 @@
       <p>{{ o.customer.username }} ({{ o.customer.location }}):
       {{ o.product_name }}, {{ o.quantity_kg }} kg, ₹{{ o.total }}
       <span class="badge bg-secondary">{{ o.get_status_display }}</span></p>
+      {% if o.review %}
+        <p>⭐ {{ o.review.rating }}/5 {{ o.review.comment }}</p>
+      {% endif %}
       {% if o.status != "delivered" %}
         <form method="post">
           {% csrf_token %}

@@ -1,27 +1,21 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import redirect, render
-
-from .forms import ProductForm
-from .models import Product
-from django.shortcuts import get_object_or_404, redirect, render
-
-from django.db.models import Q
 from django.db import transaction
-from django.db.models import F
-from .forms import OrderForm
-from .models import Order
+from django.db.models import DecimalField, F, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
+from .forms import OrderForm, ProductForm, ReviewForm
+from .models import Order, Product
 from .price_model import suggest_price
-from django.db.models import DecimalField, Sum
+
 
 def product_list(request):
     query = request.GET.get("q", "").strip()
     products = Product.objects.select_related("farmer")
     if query:
         products = products.filter(
-            Q(name__icontains=query) | Q(farmer__location__icontains=query)
-        )
+            Q(name__icontains=query) | Q(farmer__location__icontains=query))
     return render(request, "marketplace/product_list.html",
                   {"products": products, "query": query})
 
@@ -58,7 +52,6 @@ def product_delete(request, pk):
     return render(request, "marketplace/product_delete.html", {"product": product})
 
 
-
 @login_required
 def order_place(request, pk):
     if request.user.is_farmer:
@@ -68,7 +61,6 @@ def order_place(request, pk):
     if form.is_valid():
         quantity = form.cleaned_data["quantity_kg"]
         with transaction.atomic():
-            # Reduce stock only if enough is left
             updated = Product.objects.filter(pk=pk, quantity_kg__gte=quantity).update(
                 quantity_kg=F("quantity_kg") - quantity)
             if updated:
@@ -78,7 +70,8 @@ def order_place(request, pk):
                     quantity_kg=quantity)
                 return redirect("my_orders")
         form.add_error("quantity_kg", "Not enough stock.")
-    return render(request, "marketplace/order_form.html", {"form": form, "product": product})
+    return render(request, "marketplace/order_form.html",
+                  {"form": form, "product": product})
 
 
 @login_required
@@ -87,13 +80,13 @@ def my_orders(request):
     return render(request, "marketplace/my_orders.html", {"orders": orders})
 
 
-
 @login_required
 def farmer_orders(request):
     if not request.user.is_farmer:
         raise PermissionDenied
     if request.method == "POST":
-        order = get_object_or_404(Order, pk=request.POST.get("order_id"), farmer=request.user)
+        order = get_object_or_404(
+            Order, pk=request.POST.get("order_id"), farmer=request.user)
         if order.status == Order.Status.PENDING:
             order.status = Order.Status.ACCEPTED
         elif order.status == Order.Status.ACCEPTED:
@@ -104,6 +97,20 @@ def farmer_orders(request):
     return render(request, "marketplace/farmer_orders.html", {"orders": orders})
 
 
+@login_required
+def add_review(request, pk):
+    order = get_object_or_404(
+        Order, pk=pk, customer=request.user,
+        status=Order.Status.DELIVERED, review__isnull=True)
+    form = ReviewForm(request.POST or None)
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.order = order
+        review.save()
+        return redirect("my_orders")
+    return render(request, "marketplace/review_form.html",
+                  {"form": form, "order": order})
+
 
 @login_required
 def price_check(request):
@@ -111,8 +118,8 @@ def price_check(request):
         raise PermissionDenied
     crop = request.GET.get("crop", "").strip()
     price = suggest_price(crop, timezone.localdate().month) if crop else None
-    return render(request, "marketplace/price_check.html", {"crop": crop, "price": price})
-
+    return render(request, "marketplace/price_check.html",
+                  {"crop": crop, "price": price})
 
 
 @login_required

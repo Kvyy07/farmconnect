@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Product
+from .models import Product, Review
 
 
 class ProductForm(forms.ModelForm):
@@ -11,3 +11,9 @@ class ProductForm(forms.ModelForm):
 
 class OrderForm(forms.Form):
     quantity_kg = forms.IntegerField(min_value=1, label="Quantity (kg)")
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "comment"]
