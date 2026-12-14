@@ -14,4 +14,24 @@
     <tr><td colspan="3">No delivered orders yet.</td></tr>
   {% endfor %}
 </table>
+
+{% if chart_labels %}
+  <div class="card p-3 mt-4"><canvas id="salesChart" height="110"></canvas></div>
+  {{ chart_labels|json_script:"chart-labels" }}
+  {{ chart_values|json_script:"chart-values" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    new Chart(document.getElementById("salesChart"), {
+      type: "bar",
+      data: {
+        labels: JSON.parse(document.getElementById("chart-labels").textContent),
+        datasets: [{
+          label: "Earnings by product (₹)",
+          data: JSON.parse(document.getElementById("chart-values").textContent),
+          backgroundColor: "#15803d"
+        }]
+      }
+    });
+  </script>
+{% endif %}
 {% endblock %}

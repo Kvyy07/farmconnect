@@ -125,6 +125,7 @@ def price_check(request):
     return render(request, "marketplace/price_check.html",
                   {"crop": crop, "result": result})
 
+
 @login_required
 def dashboard(request):
     if not request.user.is_farmer:
@@ -133,12 +134,19 @@ def dashboard(request):
     delivered = orders.filter(status=Order.Status.DELIVERED)
     money = Sum(F("price_per_kg") * F("quantity_kg"),
                 output_field=DecimalField(max_digits=12, decimal_places=2))
+    rows = list(delivered.values("product_name")
+                .annotate(kg=Sum("quantity_kg"), amount=money)
+                .order_by("product_name"))
+    demand = list(Order.objects.values("product_name")
+                  .annotate(kg=Sum("quantity_kg"))
+                  .order_by("-kg")[:5])
     context = {
         "earnings": delivered.aggregate(amount=money)["amount"] or 0,
         "delivered_count": delivered.count(),
         "pending_count": orders.filter(status=Order.Status.PENDING).count(),
-        "by_product": delivered.values("product_name")
-                      .annotate(kg=Sum("quantity_kg"), amount=money)
-                      .order_by("product_name"),
+        "by_product": rows,
+        "chart_labels": [r["product_name"] for r in rows],
+        "chart_values": [float(r["amount"]) for r in rows],
+        "demand": demand,
     }
-    return render(request, "marketplace/dashboard.html", context)
+    
