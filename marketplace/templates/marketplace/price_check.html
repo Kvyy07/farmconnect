@@ -1,18 +1,60 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card shadow-sm mx-auto p-3" style="max-width: 500px">
-  <h3>Price suggestion</h3>
-  <form method="get" class="d-flex gap-2">
-    <input class="form-control" name="crop" value="{{ crop }}" placeholder="tomato, onion or potato" required>
-    <button class="btn btn-success">Check</button>
-  </form>
-  {% if crop %}
-    {% if price %}
-      <p class="mt-3">Suggested price for {{ crop }} this month: <b>₹{{ price }} per kg</b></p>
-      <p><small>Demo only: based on made-up sample data, not real market prices.</small></p>
-    {% else %}
-      <p class="mt-3">No data for "{{ crop }}".</p>
-    {% endif %}
-  {% endif %}
-</div>
+<h3>Price insights</h3>
+<form method="get" class="d-flex gap-2 mb-3">
+  <select class="form-select" name="crop">
+    <option value="onion" {% if crop == "onion" %}selected{% endif %}>Onion</option>
+    <option value="potato" {% if crop == "potato" %}selected{% endif %}>Potato</option>
+    <option value="tomato" {% if crop == "tomato" %}selected{% endif %}>Tomato</option>
+  </select>
+  <button class="btn btn-success">Check</button>
+</form>
+
+{% if result %}
+  <div class="alert alert-warning">
+    {{ result.region }} monthly mandi prices up to {{ result.last_label }}.
+    These are not today's prices.
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card p-3">Price in {{ result.last_label }}<h3>₹{{ result.last_price }}/kg</h3></div></div>
+    <div class="col-md-4"><div class="card p-3">Estimate for {{ result.next_label }}<h3 class="text-success">₹{{ result.forecast }}/kg</h3></div></div>
+    <div class="col-md-4"><div class="card p-3">Average test error<h3>± ₹{{ result.error }}</h3></div></div>
+  </div>
+  <div class="card p-3 mb-3">
+    <p class="mb-1"><b>{{ result.advice }}</b></p>
+    <small>Method used: {{ result.method }}.
+    Errors over 6 test months: Random Forest ₹{{ result.model_error }},
+    same-as-last-month ₹{{ result.simple_error }}.</small>
+  </div>
+   <h5>Upcoming months: what past years showed</h5>
+  <div class="row g-3 mb-2">
+    {% for m in result.upcoming %}
+      <div class="col-md-4"><div class="card p-3">
+        {{ m.name }}
+        <h4>₹{{ m.low }} to ₹{{ m.high }}/kg</h4>
+        <small>Based on {{ m.years }} past year(s)</small>
+      </div></div>
+    {% endfor %}
+  </div>
+  <p><small>Historical reference only, not a forecast.</small></p>
+
+  {{ result.labels|json_script:"labels" }}
+  {{ result.prices|json_script:"prices" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    new Chart(document.getElementById("chart"), {
+      type: "line",
+      data: {
+        labels: JSON.parse(document.getElementById("labels").textContent),
+        datasets: [{
+          label: "Median mandi price (₹/kg)",
+          data: JSON.parse(document.getElementById("prices").textContent),
+          borderColor: "#15803d"
+        }]
+      }
+    });
+  </script>
+{% elif crop %}
+  <p>Not enough data for {{ crop }} to make a tested estimate.</p>
+{% endif %}
 {% endblock %}

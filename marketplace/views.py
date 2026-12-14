@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from .forms import OrderForm, ProductForm, ReviewForm
 from .models import Order, Product
-from .price_model import suggest_price
+from .price_model import analyse
 
 
 
@@ -115,15 +115,15 @@ def add_review(request, pk):
                   {"form": form, "order": order})
 
 
+
 @login_required
 def price_check(request):
     if not request.user.is_farmer:
         raise PermissionDenied
-    crop = request.GET.get("crop", "").strip()
-    price = suggest_price(crop, timezone.localdate().month) if crop else None
+    crop = request.GET.get("crop", "").strip().lower()
+    result = analyse(crop) if crop else None
     return render(request, "marketplace/price_check.html",
-                  {"crop": crop, "price": price})
-
+                  {"crop": crop, "result": result})
 
 @login_required
 def dashboard(request):

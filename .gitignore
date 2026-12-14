@@ -5,3 +5,5 @@ db_backup.sqlite3
 media/
 staticfiles/
 *.zip
+
+mandi_raw.csv
